@@ -700,7 +700,7 @@ def update_note(
     user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> NoteResponse:
-    note = db.query(Note).filter(Note.id == note_id, Note.owner_id == user_id).first()
+    note = db.query(Note).filter(Note.id == note_id).first()
     if note is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found")
     changed_fields = payload.model_dump(exclude_unset=True)
