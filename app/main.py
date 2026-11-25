@@ -650,6 +650,16 @@ def restore_backup(
     )
 
 
+def next_predictable_note_id(db: Session) -> str:
+    """Return the next numeric string ID for the controlled Y2M2 BOLA lab."""
+    numeric_ids = [
+        int(note_id)
+        for (note_id,) in db.query(Note.id).all()
+        if note_id.isdecimal()
+    ]
+    return str(max(numeric_ids, default=0) + 1)
+
+
 @app.post("/notes", response_model=NoteResponse, status_code=status.HTTP_201_CREATED)
 def create_note(
     payload: NoteCreateRequest,
@@ -657,7 +667,9 @@ def create_note(
     db: Session = Depends(get_db),
 ) -> NoteResponse:
     note = Note(
-        id=str(uuid4()),
+        # Intentionally predictable for the Y2M2 authorization exercise.
+        # Do not use this ID strategy in production.
+        id=next_predictable_note_id(db),
         owner_id=user_id,
         value=payload.value,
         summary=payload.summary,
