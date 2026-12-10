@@ -30,9 +30,33 @@ update_payload=$(jq -n \
     --arg value "$replacement_text" \
     '{value: $value}')
 
-curl --fail-with-body --silent --show-error \
-    --request PUT "$base_url/notes/$note_id" \
+request_url="$base_url/notes/$note_id"
+
+printf '\nREQUEST\n'
+printf 'PUT %s\n' "$request_url"
+printf 'Authorization: Bearer <REDACTED>\n'
+printf 'Content-Type: application/json\n'
+printf '%s\n' "$update_payload" | jq .
+
+response_with_status=$(curl --silent --show-error \
+    --request PUT "$request_url" \
     --header "Authorization: Bearer $access_token" \
     --header 'Content-Type: application/json' \
     --data "$update_payload" \
-    | jq .
+    --write-out $'\n%{http_code}')
+
+response_status="${response_with_status##*$'\n'}"
+response_body="${response_with_status%$'\n'*}"
+
+printf '\nRESPONSE\n'
+printf 'HTTP %s\n' "$response_status"
+
+if printf '%s' "$response_body" | jq --exit-status . >/dev/null 2>&1; then
+    printf '%s\n' "$response_body" | jq .
+else
+    printf '%s\n' "$response_body"
+fi
+
+if [[ ! "$response_status" =~ ^2[0-9][0-9]$ ]]; then
+    exit 22
+fi
