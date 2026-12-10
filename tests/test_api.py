@@ -582,6 +582,7 @@ def test_notes_crud_flow_for_owner() -> None:
     assert create.status_code == 201
     created = create.json()
     note_id = created["id"]
+    assert note_id.isdecimal()
     assert created["value"] == "first note"
     assert created["summary"] == "brief"
     assert created["balanceDueAmount"] == 120.5
